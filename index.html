@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>مسار تك - حلول تقنية مبتكرة</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,typography,container-queries"></script>
+<script>
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          primary: "#0e6495",
+          secondary: "#00a99d",
+          "background-light": "#ffffff",
+          "background-dark": "#0f172a",
+        },
+        fontFamily: {
+          display: ["Cairo", "Inter", "sans-serif"],
+        },
+        borderRadius: { DEFAULT: "0.75rem" },
+      },
+    },
+  };
+</script>
+<style>
+  /* ── Fonts ── */
+  html[lang="ar"] body { font-family: 'Cairo', sans-serif; }
+  html[lang="en"] body { font-family: 'Inter', sans-serif; }
+
+  body {
+    background-color: #ffffff;
+    color: #1e293b;
+    transition: background-color 0.3s, color 0.3s;
+    scroll-behavior: smooth;
+  }
+  .dark body { background-color: #0f172a; color: #e2e8f0; }
+
+  /* ── Gradient text ── */
+  .gradient-text {
+    background: linear-gradient(135deg, #0e6495 0%, #00a99d 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* ── Form focus ── */
+  .form-input-focus:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(14,100,149,0.18);
+    border-color: #0e6495;
+  }
+
+  /* ── Blob ── */
+  .section-blob {
+    position: absolute;
+    z-index: -10;
+    opacity: 0.18;
+    pointer-events: none;
+    filter: blur(120px);
+  }
+
+  details summary::-webkit-details-marker { display: none; }
+  details[open] .faq-icon { transform: rotate(180deg); }
+
+  /* ══════════════════════════════════
+     ANIMATIONS
+  ══════════════════════════════════ */
+
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-80px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(45px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes floatBlob {
+    0%,100% { transform: scale(1)   translate(0px, 0px);   }
+    33%     { transform: scale(1.1) translate(14px, -20px); }
+    66%     { transform: scale(0.92) translate(-10px, 14px);}
+  }
+  @keyframes pulseRing {
+    0%,100% { box-shadow: 0 0 0 0   rgba(14,100,149,0.35); }
+    50%     { box-shadow: 0 0 0 10px rgba(14,100,149,0);   }
+  }
+  @keyframes spin-slow {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+  }
+
+  /* Navbar entrance */
+  nav { animation: slideDown 0.65s cubic-bezier(0.16,1,0.3,1) both; }
+
+  /* Hero stagger */
+  .hero-anim-1 { animation: fadeInUp 0.85s ease-out 0.15s both; }
+  .hero-anim-2 { animation: fadeInUp 0.85s ease-out 0.38s both; }
+  .hero-anim-3 { animation: fadeInUp 0.85s ease-out 0.58s both; }
+
+  /* Blob float */
+  .blob-anim { animation: floatBlob 11s ease-in-out infinite; }
+
+  /* ── Scroll Reveal ── */
+  .reveal, .reveal-left, .reveal-right, .card-reveal {
+    opacity: 0;
+    transition: opacity 0.7s ease-out, transform 0.7s ease-out;
+  }
+  .reveal       { transform: translateY(38px); }
+  .reveal-left  { transform: translateX(-42px); }
+  .reveal-right { transform: translateX(42px); }
+  .card-reveal  { transform: translateY(32px) scale(0.97); }
+
+  .reveal.visible, .reveal-left.visible, .reveal-right.visible {
+    opacity: 1; transform: translate(0,0);
+  }
+  .card-reveal.visible { opacity: 1; transform: translateY(0) scale(1); }
+
+  .reveal-delay-1 { transition-delay: 0.10s; }
+  .reveal-delay-2 { transition-delay: 0.22s; }
+  .reveal-delay-3 { transition-delay: 0.36s; }
+  .reveal-delay-4 { transition-delay: 0.50s; }
+
+  /* ── Language toggle button ── */
+  .lang-btn {
+    font-weight: 700;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    border: 2px solid #0e6495;
+    color: #0e6495;
+    border-radius: 0.5rem;
+    padding: 0.3rem 0.65rem;
+    cursor: pointer;
+    transition: background 0.25s, color 0.25s, transform 0.2s;
+    background: transparent;
+  }
+  .lang-btn:hover {
+    background: #0e6495;
+    color: #fff;
+    transform: scale(1.06);
+  }
+
+  /* ── Page content fade on lang switch ── */
+  .lang-fade { transition: opacity 0.22s ease; }
+  .lang-fade.fading { opacity: 0; }
+</style>
+</head>
+
+<body class="transition-colors duration-300">
+
+<!-- ═══════════════════════ NAV ═══════════════════════ -->
+<nav class="fixed w-full z-50 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-100 dark:border-slate-800">
+  <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+
+    <!-- Logo -->
+    <div class="flex items-center gap-2">
+      <a href="#">
+        <img alt="Masar Tech Logo" style="height:70px;width:auto;" src="./lastTest2.png"/>
+      </a>
+    </div>
+
+    <!-- Desktop links -->
+    <div class="hidden md:flex items-center gap-8 text-sm font-medium">
+      <a class="hover:text-primary transition-colors" href="#"          data-i18n="nav.home">الرئيسية</a>
+      <a class="hover:text-primary transition-colors" href="#services"  data-i18n="nav.services">خدماتنا</a>
+      <a class="hover:text-primary transition-colors" href="#tech-stack" data-i18n="nav.stack">التقنيات</a>
+      <a class="hover:text-primary transition-colors" href="#why-us"    data-i18n="nav.why-us">لماذا نحن</a>
+      <a class="px-5 py-2.5 bg-primary text-white rounded-lg hover:bg-primary/90 transition-all shadow-md shadow-primary/20"
+         href="#contact" data-i18n="nav.contact">تواصل معنا</a>
+
+      <!-- Dark mode -->
+      <button class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:ring-2 ring-primary transition-all"
+              onclick="document.documentElement.classList.toggle('dark')">
+        <span class="material-icons-round text-primary block dark:hidden text-xl">dark_mode</span>
+        <span class="material-icons-round text-secondary hidden dark:block text-xl">light_mode</span>
+      </button>
+
+      <!-- Language toggle -->
+      <button class="lang-btn" id="lang-toggle" onclick="toggleLang()">EN</button>
+    </div>
+
+    <!-- Mobile right-side controls -->
+    <div class="flex md:hidden items-center gap-3">
+      <button class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:ring-2 ring-primary transition-all"
+              onclick="document.documentElement.classList.toggle('dark')">
+        <span class="material-icons-round text-primary block dark:hidden text-xl">dark_mode</span>
+        <span class="material-icons-round text-secondary hidden dark:block text-xl">light_mode</span>
+      </button>
+      <button class="lang-btn" onclick="toggleLang()" id="lang-toggle-mobile">EN</button>
+    </div>
+
+  </div>
+</nav>
+
+<!-- ═══════════════════════ MAIN ═══════════════════════ -->
+<main class="lang-fade">
+
+  <!-- ── Hero ── -->
+  <section class="pt-40 pb-24 px-6 relative overflow-hidden">
+    <div class="section-blob blob-anim top-0 start-0 w-[520px] h-[520px] bg-primary rounded-full"></div>
+    <div class="section-blob blob-anim top-40 end-0 w-[380px] h-[380px] bg-secondary rounded-full" style="animation-delay:3s;"></div>
+
+    <div class="max-w-7xl mx-auto text-center">
+      <h1 class="text-5xl md:text-7xl font-bold mb-6 hero-anim-1"
+          data-i18n-html="hero.title">
+        نقود طريقك نحو<br/><span class="gradient-text">التميز الرقمي</span>
+      </h1>
+      <p class="text-xl text-slate-600 dark:text-slate-400 max-w-3xl mx-auto mb-10 leading-relaxed hero-anim-2"
+         data-i18n="hero.subtitle">
+        نجمع بين الإتقان التقني والرؤية الاستراتيجية لبناء حلول برمجية تُنمّي أعمالك وتوسّع آفاقها.
+      </p>
+      <div class="flex flex-wrap justify-center gap-4 hero-anim-3">
+        <a class="px-8 py-4 bg-primary text-white font-bold rounded-xl hover:scale-105 transition-transform shadow-xl shadow-primary/30"
+           href="#contact" data-i18n="hero.cta-primary">ابدأ مشروعك</a>
+        <a class="px-8 py-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold rounded-xl hover:bg-slate-50 transition-colors"
+           href="#services" data-i18n="hero.cta-secondary">خدماتنا</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Services ── -->
+  <section class="py-24 px-6 bg-white dark:bg-slate-950" id="services">
+    <div class="max-w-7xl mx-auto">
+
+      <div class="text-center mb-16 reveal">
+        <span class="text-secondary font-bold tracking-widest uppercase text-sm"
+              data-i18n="services.badge">خبرتنا</span>
+        <h2 class="text-4xl font-bold mt-2"
+            data-i18n-html="services.title">خدماتنا <span class="gradient-text">الأساسية</span></h2>
+        <p class="text-slate-600 dark:text-slate-400 mt-4 max-w-2xl mx-auto"
+           data-i18n="services.subtitle">نركز على منهج متكامل في دورة الحياة: إنشاء، إصلاح، ودعم.</p>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-8">
+        <!-- Card 1 -->
+        <div class="card-reveal reveal-delay-1 group p-10 bg-white dark:bg-slate-900 rounded-[2.5rem] border border-slate-100 dark:border-slate-800 hover:border-primary/30 transition-all hover:shadow-2xl hover:shadow-primary/5">
+          <div class="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center mb-8 group-hover:scale-110 transition-transform">
+            <span class="material-symbols-outlined text-primary text-4xl">language</span>
+          </div>
+          <h3 class="text-2xl font-bold mb-4" data-i18n="services.web.title">تطوير المواقع ودعمها</h3>
+          <p class="text-slate-600 dark:text-slate-400 leading-relaxed mb-6"
+             data-i18n="services.web.desc">
+            إنشاء وإصلاح وصيانة مواقع عالية الأداء. نضمن بقاء حضورك الإلكتروني سريعاً وآمناً ومُحسَّناً تماماً لمستخدميك.
+          </p>
+          <div class="flex flex-wrap gap-2 pt-4 border-t border-slate-50 dark:border-slate-800">
+            <span class="px-3 py-1 bg-slate-100 dark:bg-slate-800 rounded-full text-xs font-semibold" data-i18n="services.tag.create">إنشاء</span>
+            <span class="px-3 py-1 bg-slate-100 dark:bg-slate-800 rounded-full text-xs font-semibold" data-i18n="services.tag.fix">إصلاح</span>
+            <span class="px-3 py-1 bg-slate-100 dark:bg-slate-800 rounded-full text-xs font-semibold" data-i18n="services.tag.support">دعم</span>
+          </div>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="card-reveal reveal-delay-2 group p-10 bg-white dark:bg-slate-900 rounded-[2.5rem] border border-slate-100 dark:border-slate-800 hover:border-secondary/30 transition-all hover:shadow-2xl hover:shadow-secondary/5">
+          <div class="w-16 h-16 bg-secondary/10 rounded-2xl flex items-center justify-center mb-8 group-hover:scale-110 transition-transform">
+            <span class="material-symbols-outlined text-secondary text-4xl">important_devices</span>
+          </div>
+          <h3 class="text-2xl font-bold mb-4" data-i18n="services.mobile.title">تطوير تطبيقات الجوال ودعمها</h3>
+          <p class="text-slate-600 dark:text-slate-400 leading-relaxed mb-6"
+             data-i18n="services.mobile.desc">
+            بناء وتحسين تطبيقات iOS وAndroid. من الإنشاء والتصور إلى استكشاف الأخطاء والدعم المستمر للأداء.
+          </p>
+          <div class="flex flex-wrap gap-2 pt-4 border-t border-slate-50 dark:border-slate-800">
+            <span class="px-3 py-1 bg-slate-100 dark:bg-slate-800 rounded-full text-xs font-semibold" data-i18n="services.tag.create">إنشاء</span>
+            <span class="px-3 py-1 bg-slate-100 dark:bg-slate-800 rounded-full text-xs font-semibold" data-i18n="services.tag.fix">إصلاح</span>
+            <span class="px-3 py-1 bg-slate-100 dark:bg-slate-800 rounded-full text-xs font-semibold" data-i18n="services.tag.support">دعم</span>
+          </div>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="card-reveal reveal-delay-3 group p-10 bg-white dark:bg-slate-900 rounded-[2.5rem] border border-slate-100 dark:border-slate-800 hover:border-primary/30 transition-all hover:shadow-2xl hover:shadow-primary/5">
+          <div class="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center mb-8 group-hover:scale-110 transition-transform">
+            <span class="material-symbols-outlined text-primary text-4xl">layers</span>
+          </div>
+          <h3 class="text-2xl font-bold mb-4" data-i18n="services.fullstack.title">حلول متكاملة</h3>
+          <p class="text-slate-600 dark:text-slate-400 leading-relaxed mb-6"
+             data-i18n="services.fullstack.desc">
+            تكامل شامل بين الواجهة الأمامية والخلفية. نبني معماريات قابلة للتطوير، ونُصلح اختناقات الأنظمة القديمة، وندعم نظامك بأكمله.
+          </p>
+          <div class="flex flex-wrap gap-2 pt-4 border-t border-slate-50 dark:border-slate-800">
+            <span class="px-3 py-1 bg-slate-100 dark:bg-slate-800 rounded-full text-xs font-semibold" data-i18n="services.tag.create">إنشاء</span>
+            <span class="px-3 py-1 bg-slate-100 dark:bg-slate-800 rounded-full text-xs font-semibold" data-i18n="services.tag.fix">إصلاح</span>
+            <span class="px-3 py-1 bg-slate-100 dark:bg-slate-800 rounded-full text-xs font-semibold" data-i18n="services.tag.support">دعم</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── Why Us ── -->
+  <section class="py-24 px-6 bg-slate-50 dark:bg-slate-900/50" id="why-us">
+    <div class="max-w-7xl mx-auto">
+
+      <div class="text-center mb-16 reveal">
+        <span class="text-secondary font-bold tracking-widest uppercase text-sm"
+              data-i18n="why.badge">ما يميزنا</span>
+        <h2 class="text-4xl font-bold mt-2"
+            data-i18n-html="why.title">لماذا تختار <span class="gradient-text">مسار تك؟</span></h2>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-8">
+        <div class="card-reveal reveal-delay-1 bg-white dark:bg-slate-800 p-8 rounded-[2rem] border border-slate-100 dark:border-slate-700 shadow-sm hover:shadow-lg transition-shadow">
+          <div class="w-14 h-14 bg-primary/10 rounded-2xl flex items-center justify-center mb-6">
+            <span class="material-symbols-outlined text-primary text-3xl">psychology</span>
+          </div>
+          <h3 class="text-xl font-bold mb-4" data-i18n="why.strategic.title">خبرة استراتيجية</h3>
+          <p class="text-slate-600 dark:text-slate-400"
+             data-i18n="why.strategic.desc">نحن لا نكتب الكود فحسب؛ نوائم قراراتنا التقنية مع أهدافك التجارية بعيدة المدى.</p>
+        </div>
+
+        <div class="card-reveal reveal-delay-2 bg-white dark:bg-slate-800 p-8 rounded-[2rem] border border-slate-100 dark:border-slate-700 shadow-sm hover:shadow-lg transition-shadow">
+          <div class="w-14 h-14 bg-secondary/10 rounded-2xl flex items-center justify-center mb-6">
+            <span class="material-symbols-outlined text-secondary text-3xl">speed</span>
+          </div>
+          <h3 class="text-xl font-bold mb-4" data-i18n="why.agile.title">تسليم رشيق</h3>
+          <p class="text-slate-600 dark:text-slate-400"
+             data-i18n="why.agile.desc">التواصل المستمر والإصدارات التكرارية تضمن بقاء مشروعك على المسار الصحيح وبشفافية تامة.</p>
+        </div>
+
+        <div class="card-reveal reveal-delay-3 bg-white dark:bg-slate-800 p-8 rounded-[2rem] border border-slate-100 dark:border-slate-700 shadow-sm hover:shadow-lg transition-shadow">
+          <div class="w-14 h-14 bg-primary/10 rounded-2xl flex items-center justify-center mb-6">
+            <span class="material-symbols-outlined text-primary text-3xl">verified</span>
+          </div>
+          <h3 class="text-xl font-bold mb-4" data-i18n="why.quality.title">ضمان الجودة</h3>
+          <p class="text-slate-600 dark:text-slate-400"
+             data-i18n="why.quality.desc">دورات اختبار صارمة في كل مرحلة من مراحل التطوير لضمان برمجيات خالية من الأخطاء وعالية الأداء.</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── Tech Stack ── -->
+  <section class="py-24 px-6 bg-white dark:bg-slate-950" id="tech-stack">
+    <div class="max-w-7xl mx-auto">
+
+      <div class="text-center mb-16 reveal">
+        <span class="text-secondary font-bold tracking-widest uppercase text-sm"
+              data-i18n="tech.badge">قدراتنا التقنية الشاملة</span>
+        <h2 class="text-4xl font-bold mt-2"
+            data-i18n-html="tech.title">مجموعتنا <span class="gradient-text">التقنية</span></h2>
+        <p class="text-slate-600 dark:text-slate-400 mt-4 max-w-2xl mx-auto"
+           data-i18n="tech.subtitle">نستخدم تقنيات رائدة في الصناعة لبناء تطبيقات قوية وقابلة للتطوير وعالية الأداء.</p>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-8">
+        <!-- Front-end -->
+        <div class="card-reveal reveal-delay-1 p-8 bg-slate-50 dark:bg-slate-900/50 rounded-[2.5rem] border border-slate-100 dark:border-slate-800 hover:shadow-xl transition-shadow group">
+          <div class="flex items-center gap-3 mb-8">
+            <div class="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
+              <span class="material-symbols-outlined text-2xl">web</span>
+            </div>
+            <h3 class="text-2xl font-bold" data-i18n="tech.frontend">الواجهة الأمامية</h3>
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div class="flex items-center gap-3 p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 group-hover:border-primary/20 transition-colors">
+              <span class="material-symbols-outlined text-primary">data_object</span>
+              <span class="text-sm font-semibold">React.js</span>
+            </div>
+            <div class="flex items-center gap-3 p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 group-hover:border-primary/20 transition-colors">
+              <span class="material-symbols-outlined text-primary">phone_iphone</span>
+              <span class="text-sm font-semibold">React Native</span>
+            </div>
+            <div class="flex items-center gap-3 p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 group-hover:border-primary/20 transition-colors">
+              <span class="material-symbols-outlined text-primary">javascript</span>
+              <span class="text-sm font-semibold">JavaScript</span>
+            </div>
+            <div class="flex items-center gap-3 p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 group-hover:border-primary/20 transition-colors">
+              <span class="material-symbols-outlined text-primary">css</span>
+              <span class="text-sm font-semibold">CSS</span>
+            </div>
+            <div class="flex items-center gap-3 p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 group-hover:border-primary/20 transition-colors">
+              <span class="material-symbols-outlined text-primary">html</span>
+              <span class="text-sm font-semibold">HTML</span>
+            </div>
+            <div class="flex items-center gap-3 p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 group-hover:border-primary/20 transition-colors col-span-2">
+              <span class="material-symbols-outlined text-primary">token</span>
+              <span class="text-sm font-semibold">Bootstrap CSS</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Back-end -->
+        <div class="card-reveal reveal-delay-2 p-8 bg-slate-50 dark:bg-slate-900/50 rounded-[2.5rem] border border-slate-100 dark:border-slate-800 hover:shadow-xl transition-shadow group">
+          <div class="flex items-center gap-3 mb-8">
+            <div class="w-12 h-12 rounded-xl bg-secondary/10 flex items-center justify-center text-secondary">
+              <span class="material-symbols-outlined text-2xl">dns</span>
+            </div>
+            <h3 class="text-2xl font-bold" data-i18n="tech.backend">الواجهة الخلفية</h3>
+          </div>
+          <div class="grid grid-cols-1 gap-4">
+            <div class="flex items-center gap-3 p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 group-hover:border-secondary/20 transition-colors">
+              <span class="material-symbols-outlined text-secondary">terminal</span>
+              <span class="text-sm font-semibold">Node.js</span>
+            </div>
+            <div class="flex items-center gap-3 p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 group-hover:border-secondary/20 transition-colors">
+              <span class="material-symbols-outlined text-secondary">developer_mode_tv</span>
+              <span class="text-sm font-semibold">ASP.NET Core</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Database -->
+        <div class="card-reveal reveal-delay-3 p-8 bg-slate-50 dark:bg-slate-900/50 rounded-[2.5rem] border border-slate-100 dark:border-slate-800 hover:shadow-xl transition-shadow group">
+          <div class="flex items-center gap-3 mb-8">
+            <div class="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
+              <span class="material-symbols-outlined text-2xl">database</span>
+            </div>
+            <h3 class="text-2xl font-bold" data-i18n="tech.database">قاعدة البيانات</h3>
+          </div>
+          <div class="space-y-4">
+            <div class="flex items-center gap-3 p-4 rounded-xl bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 group-hover:border-primary/20 transition-colors">
+              <span class="material-symbols-outlined text-primary">storage</span>
+              <div>
+                <p class="text-sm font-bold">MongoDB</p>
+                <p class="text-xs text-slate-500" data-i18n="tech.nosql">مخزن وثائق NoSQL</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-3 p-4 rounded-xl bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 group-hover:border-primary/20 transition-colors">
+              <span class="material-symbols-outlined text-primary">table_chart</span>
+              <div>
+                <p class="text-sm font-bold">SQL</p>
+                <p class="text-xs text-slate-500" data-i18n="tech.sql">قواعد بيانات علائقية</p>
+              </div>
+            </div>
+            <div class="mt-6 p-4 rounded-2xl bg-primary/5 border border-primary/10 text-center">
+              <p class="text-sm text-primary font-medium" data-i18n="tech.db.note">خبرة في معماريات قواعد البيانات متعددة السحب والهجينة.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── Contact ── -->
+  <section class="py-24 px-6 bg-white dark:bg-slate-950" id="contact">
+    <div class="max-w-7xl mx-auto">
+
+      <div class="mb-16 reveal">
+        <h2 class="text-4xl md:text-5xl font-bold mb-4"
+            data-i18n-html="contact.title">تواصل و<span class="gradient-text">استفسار عن المشروع</span></h2>
+        <p class="text-slate-600 dark:text-slate-400 max-w-2xl text-lg"
+           data-i18n="contact.subtitle">هل أنت مستعد لتحويل رؤيتك إلى تحفة رقمية؟ املأ النموذج أدناه ولنبدأ البناء معاً.</p>
+      </div>
+
+      <div class="grid lg:grid-cols-5 gap-12 items-start">
+        <!-- Form -->
+        <div class="lg:col-span-3 reveal-left bg-white dark:bg-slate-900 p-8 md:p-10 rounded-[2.5rem] shadow-2xl shadow-slate-200/50 dark:shadow-none border border-slate-100 dark:border-slate-800">
+          <form action="#" class="space-y-6" method="POST">
+            <div class="grid md:grid-cols-2 gap-6">
+              <div class="space-y-2">
+                <label class="text-sm font-semibold text-slate-700 dark:text-slate-300 ms-1"
+                       for="name" data-i18n="contact.name">الاسم الكامل</label>
+                <input class="w-full px-5 py-4 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white form-input-focus transition-all"
+                       id="name" required="" type="text"
+                       data-i18n-placeholder="contact.name.placeholder"
+                       placeholder="محمد أحمد"/>
+              </div>
+              <div class="space-y-2">
+                <label class="text-sm font-semibold text-slate-700 dark:text-slate-300 ms-1"
+                       for="email" data-i18n="contact.email">البريد الإلكتروني</label>
+                <input class="w-full px-5 py-4 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white form-input-focus transition-all"
+                       id="email" required="" type="email"
+                       data-i18n-placeholder="contact.email.placeholder"
+                       placeholder="mohammed@company.com"/>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <label class="text-sm font-semibold text-slate-700 dark:text-slate-300 ms-1"
+                     for="project-type" data-i18n="contact.project-type">نوع المشروع</label>
+              <select class="w-full px-5 py-4 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white form-input-focus transition-all appearance-none"
+                      id="project-type" required="">
+                <option disabled="" selected="" value="" data-i18n-option="contact.select">اختر خدمة</option>
+                <option value="website"  data-i18n-option="contact.website">تطوير موقع إلكتروني</option>
+                <option value="mobile"   data-i18n-option="contact.mobile">تطوير تطبيق جوال</option>
+                <option value="support"  data-i18n-option="contact.support">الدعم التقني والصيانة</option>
+                <option value="other"    data-i18n-option="contact.other">استفسار آخر</option>
+              </select>
+            </div>
+
+            <div class="space-y-2">
+              <label class="text-sm font-semibold text-slate-700 dark:text-slate-300 ms-1"
+                     for="message" data-i18n="contact.message">وصف المشروع</label>
+              <textarea class="w-full px-5 py-4 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white form-input-focus transition-all min-h-[160px]"
+                        id="message" required=""
+                        data-i18n-placeholder="contact.message.placeholder"
+                        placeholder="أخبرنا عن أهداف مشروعك ومتطلباته..."></textarea>
+            </div>
+
+            <button class="w-full md:w-auto px-10 py-4 bg-primary text-white font-bold rounded-xl hover:bg-primary/90 hover:scale-[1.02] transition-all shadow-lg shadow-primary/20 flex items-center justify-center gap-2"
+                    type="submit">
+              <span data-i18n="contact.send">إرسال الاستفسار</span>
+              <span class="material-icons-round text-xl">send</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Side info -->
+        <div class="lg:col-span-2 space-y-8 reveal-right">
+          <div class="bg-gradient-to-br from-slate-900 to-primary p-8 md:p-10 rounded-[2.5rem] text-white shadow-2xl">
+            <h3 class="text-2xl font-bold mb-6" data-i18n="contact.connect">تواصل معنا</h3>
+            <p class="text-slate-300 mb-8 leading-relaxed" data-i18n="contact.connect.desc">
+              تفضّل محادثة مباشرة؟ اختر منصتك المفضلة وتواصل معنا فوراً.
+            </p>
+            <div class="space-y-4">
+              <a class="flex items-center gap-4 p-4 rounded-2xl bg-white/10 hover:bg-white/20 transition-all group border border-white/5" href="#">
+                <div class="w-12 h-12 rounded-xl bg-[#25D366] flex items-center justify-center group-hover:scale-110 transition-transform">
+                  <span class="material-icons-round text-white text-2xl">chat</span>
+                </div>
+                <div>
+                  <p class="text-xs font-semibold opacity-70 uppercase tracking-wider" data-i18n="contact.whatsapp">واتساب</p>
+                  <p class="font-medium text-lg">+1 (234) 567-890</p>
+                </div>
+              </a>
+              <a class="flex items-center gap-4 p-4 rounded-2xl bg-white/10 hover:bg-white/20 transition-all group border border-white/5" href="#">
+                <div class="w-12 h-12 rounded-xl bg-secondary flex items-center justify-center group-hover:scale-110 transition-transform">
+                  <span class="material-icons-round text-white text-2xl">mail</span>
+                </div>
+                <div>
+                  <p class="text-xs font-semibold opacity-70 uppercase tracking-wider" data-i18n="contact.email-label">راسلنا</p>
+                  <p class="font-medium text-lg">info@masartech.it.com</p>
+                </div>
+              </a>
+            </div>
+            <div class="mt-10">
+              <p class="text-sm font-semibold opacity-70 uppercase tracking-widest mb-4" data-i18n="contact.socials">تابعنا</p>
+              <div class="flex gap-4">
+                <a class="w-12 h-12 rounded-xl bg-white/10 flex items-center justify-center hover:bg-white/30 transition-all" href="#">
+                  <img alt="X" class="w-5 h-5 filter invert" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBOgyA5LoX8xYtPMeH89D7uquxnOmdDuIvORUxxSXnBNX-ITGxojioezpjyWV3cHjNNCPUbAYUOc5UUq31ZUVZRW7qz1-73YYKRa6pjsqsmvkIi-_mTIYS9PiY05jab5Qbb9j_KI1RG2yIJqJ_iFXszEc_oj4kmtFUJ0sF-DjHGR8GHtOtx2NifM-6JTLM4peAOEpUMRx-E39kQOS4l6SgJqoY4RpZ7NltER6vG4tn6ev5NGcwcZZUMG2HZ572OtyyghwzJOTFJEbk"/>
+                </a>
+                <a class="w-12 h-12 rounded-xl bg-white/10 flex items-center justify-center hover:bg-[#1877F2] transition-all" href="#">
+                  <img alt="Facebook" class="w-6 h-6 filter invert" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCgjvRJp30CcxV0w5yoga5BDq9iX1d4GM47ZC8nw17EQ85mpgYFZDMU49cmzCUDugjsIGh59TpArdepv9mMNWm8jV5AQnd61iYR4odaHjl7XzVZw0dTMVVhgyM2GjE2Kperzzt6oRP5w3RP3jK5WR_Tr9bJMIBn52DT5Dv_tQZF7e3rWUdp36rCOKSC5Xkbss_dTfMsjWXrzLSU-68TAsPnhyPCtlVp0zz7eXrhFAZK2V9FEVis0nUK7mqN4T8qSTvD4SYoKgAwXj8"/>
+                </a>
+                <a class="w-12 h-12 rounded-xl bg-white/10 flex items-center justify-center hover:bg-gradient-to-tr from-[#f09433] via-[#dc2743] to-[#bc1888] transition-all" href="#">
+                  <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+                  </svg>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-8 bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-[2.5rem]">
+            <h4 class="font-bold text-lg mb-4 flex items-center gap-2">
+              <span class="material-icons-round text-primary">verified_user</span>
+              <span data-i18n="contact.next">ماذا يحدث بعد ذلك؟</span>
+            </h4>
+            <ul class="space-y-4">
+              <li class="flex gap-3 text-sm text-slate-600 dark:text-slate-400">
+                <span class="w-6 h-6 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0 font-bold">١</span>
+                <span data-i18n="contact.step1">مراجعة متطلباتك من قِبل قادتنا التقنيين.</span>
+              </li>
+              <li class="flex gap-3 text-sm text-slate-600 dark:text-slate-400">
+                <span class="w-6 h-6 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0 font-bold">٢</span>
+                <span data-i18n="contact.step2">مكالمة استكشافية للتعمق في نطاق المشروع.</span>
+              </li>
+              <li class="flex gap-3 text-sm text-slate-600 dark:text-slate-400">
+                <span class="w-6 h-6 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0 font-bold">٣</span>
+                <span data-i18n="contact.step3">عرض تفصيلي وتقدير الجدول الزمني.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+</main>
+
+<!-- ═══════════════════════ FOOTER ═══════════════════════ -->
+<footer class="bg-slate-950 text-white pt-20 pb-10 lang-fade">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="grid md:grid-cols-4 gap-12 mb-20">
+
+      <div class="col-span-1 md:col-span-2">
+        <img alt="Masar Tech Logo Footer" style="height:70px;width:auto;" class="mb-8" src="./lastTest2.png"/>
+        <p class="text-slate-400 max-w-sm mb-8" data-i18n="footer.desc">
+          شريكك الموثوق في التنقل في المشهد الرقمي. نُمكّن الشركات من خلال حلول تقنية مبتكرة.
+        </p>
+        <div class="flex gap-4">
+          <a class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-primary transition-colors" href="#">
+            <img alt="LinkedIn" class="w-5 h-5 filter invert" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB5KXKmVukWjTTfWGOUTjBRpaJeLec1GD1kCR4gdaQ84dc6ZAkBgpt4qfybB3qvzGh6YoEoTWl-RELpy_gjxLYfJQwudXRb3XvwuXZbwfvLt4aoDqNSLpyRszZzsFYyA5FWhZoA5egEz1yOVv6oBbruCNUI7BgdPlVxVT7kUZ2B-WRdpUeckJ9VRQwpN8aXJeuAlW6YgM0BYu1wQyjto3qHRltqThdlvAFFDZTDvmuTJNcjkWytNsLUe8RF3aRazK1gtRDJ-8Pgozo"/>
+          </a>
+          <a class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-primary transition-colors" href="#">
+            <img alt="Facebook" class="w-5 h-5 filter invert" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCgjvRJp30CcxV0w5yoga5BDq9iX1d4GM47ZC8nw17EQ85mpgYFZDMU49cmzCUDugjsIGh59TpArdepv9mMNWm8jV5AQnd61iYR4odaHjl7XzVZw0dTMVVhgyM2GjE2Kperzzt6oRP5w3RP3jK5WR_Tr9bJMIBn52DT5Dv_tQZF7e3rWUdp36rCOKSC5Xkbss_dTfMsjWXrzLSU-68TAsPnhyPCtlVp0zz7eXrhFAZK2V9FEVis0nUK7mqN4T8qSTvD4SYoKgAwXj8"/>
+          </a>
+          <a class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-primary transition-colors" href="#">
+            <img alt="Twitter" class="w-5 h-5 filter invert" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBOgyA5LoX8xYtPMeH89D7uquxnOmdDuIvORUxxSXnBNX-ITGxojioezpjyWV3cHjNNCPUbAYUOc5UUq31ZUVZRW7qz1-73YYKRa6pjsqsmvkIi-_mTIYS9PiY05jab5Qbb9j_KI1RG2yIJqJ_iFXszEc_oj4kmtFUJ0sF-DjHGR8GHtOtx2NifM-6JTLM4peAOEpUMRx-E39kQOS4l6SgJqoY4RpZ7NltER6vG4tn6ev5NGcwcZZUMG2HZ572OtyyghwzJOTFJEbk"/>
+          </a>
+        </div>
+      </div>
+
+      <div>
+        <h5 class="font-bold text-lg mb-6" data-i18n="footer.quick">روابط سريعة</h5>
+        <ul class="space-y-4 text-slate-400 text-sm">
+          <li><a class="hover:text-white transition-colors" href="#"          data-i18n="footer.home">الرئيسية</a></li>
+          <li><a class="hover:text-white transition-colors" href="#services"  data-i18n="footer.services">خدماتنا</a></li>
+          <li><a class="hover:text-white transition-colors" href="#why-us"    data-i18n="footer.about">من نحن</a></li>
+          <li><a class="hover:text-white transition-colors" href="#contact"   data-i18n="footer.quote">احصل على عرض سعر</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h5 class="font-bold text-lg mb-6" data-i18n="footer.contact">تواصل معنا</h5>
+        <ul class="space-y-4 text-slate-400 text-sm">
+          <li class="flex items-start gap-3">
+            <span class="material-icons-round text-secondary">email</span>
+            <span>info@masartech.it.com</span>
+          </li>
+          <li class="flex items-start gap-3">
+            <span class="material-icons-round text-secondary">phone</span>
+            <span>+1 (234) 567-890</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-slate-500">
+      <p data-i18n="footer.copyright">© 2025 مسار تك. جميع الحقوق محفوظة.</p>
+      <div class="flex gap-8">
+        <a class="hover:text-white transition-colors" href="#" data-i18n="footer.privacy">سياسة الخصوصية</a>
+        <a class="hover:text-white transition-colors" href="#" data-i18n="footer.terms">شروط الخدمة</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ═══════════════════════ SCRIPTS ═══════════════════════ -->
+<script>
+/* ─────────────────────────────────────────
+   TRANSLATIONS
+───────────────────────────────────────── */
+const translations = {
+  ar: {
+    pageTitle: "مسار تك - حلول تقنية مبتكرة",
+    "nav.home": "الرئيسية",
+    "nav.services": "خدماتنا",
+    "nav.stack": "التقنيات",
+    "nav.why-us": "لماذا نحن",
+    "nav.contact": "تواصل معنا",
+
+    "hero.title": 'نقود طريقك نحو<br/><span class="gradient-text">التميز الرقمي</span>',
+    "hero.subtitle": "نجمع بين الإتقان التقني والرؤية الاستراتيجية لبناء حلول برمجية تُنمّي أعمالك وتوسّع آفاقها.",
+    "hero.cta-primary": "ابدأ مشروعك",
+    "hero.cta-secondary": "خدماتنا",
+
+    "services.badge": "خبرتنا",
+    "services.title": 'خدماتنا <span class="gradient-text">الأساسية</span>',
+    "services.subtitle": "نركز على منهج متكامل في دورة الحياة: إنشاء، إصلاح، ودعم.",
+    "services.web.title": "تطوير المواقع ودعمها",
+    "services.web.desc": "إنشاء وإصلاح وصيانة مواقع عالية الأداء. نضمن بقاء حضورك الإلكتروني سريعاً وآمناً ومُحسَّناً تماماً لمستخدميك.",
+    "services.mobile.title": "تطوير تطبيقات الجوال ودعمها",
+    "services.mobile.desc": "بناء وتحسين تطبيقات iOS وAndroid. من الإنشاء والتصور إلى استكشاف الأخطاء والدعم المستمر للأداء.",
+    "services.fullstack.title": "حلول متكاملة",
+    "services.fullstack.desc": "تكامل شامل بين الواجهة الأمامية والخلفية. نبني معماريات قابلة للتطوير، ونُصلح اختناقات الأنظمة القديمة، وندعم نظامك بأكمله.",
+    "services.tag.create": "إنشاء",
+    "services.tag.fix": "إصلاح",
+    "services.tag.support": "دعم",
+
+    "why.badge": "ما يميزنا",
+    "why.title": 'لماذا تختار <span class="gradient-text">مسار تك؟</span>',
+    "why.strategic.title": "خبرة استراتيجية",
+    "why.strategic.desc": "نحن لا نكتب الكود فحسب؛ نوائم قراراتنا التقنية مع أهدافك التجارية بعيدة المدى.",
+    "why.agile.title": "تسليم سريع",
+    "why.agile.desc": "التواصل المستمر والإصدارات التكرارية تضمن بقاء مشروعك على المسار الصحيح وبشفافية تامة.",
+    "why.quality.title": "ضمان الجودة",
+    "why.quality.desc": "دورات اختبار صارمة في كل مرحلة من مراحل التطوير لضمان برمجيات خالية من الأخطاء وعالية الأداء.",
+
+    "tech.badge": "قدراتنا التقنية الشاملة",
+    "tech.title": 'مجموعتنا <span class="gradient-text">التقنية</span>',
+    "tech.subtitle": "نستخدم تقنيات رائدة في الصناعة لبناء تطبيقات قوية وقابلة للتطوير وعالية الأداء.",
+    "tech.frontend": "الواجهة الأمامية",
+    "tech.backend": "الواجهة الخلفية",
+    "tech.database": "قاعدة البيانات",
+    "tech.nosql": "مخزن وثائق NoSQL",
+    "tech.sql": "قواعد بيانات علائقية",
+    "tech.db.note": "خبرة في معماريات قواعد البيانات متعددة السحب والهجينة.",
+
+    "contact.title": 'تواصل و<span class="gradient-text">استفسار عن المشروع</span>',
+    "contact.subtitle": "هل أنت مستعد لتحويل رؤيتك إلى تحفة رقمية؟ املأ النموذج أدناه ولنبدأ البناء معاً.",
+    "contact.name": "الاسم الكامل",
+    "contact.name.placeholder": "محمد أحمد",
+    "contact.email": "البريد الإلكتروني",
+    "contact.email.placeholder": "mohammed@company.com",
+    "contact.project-type": "نوع المشروع",
+    "contact.select": "اختر خدمة",
+    "contact.website": "تطوير موقع إلكتروني",
+    "contact.mobile": "تطوير تطبيق جوال",
+    "contact.support": "الدعم التقني والصيانة",
+    "contact.other": "استفسار آخر",
+    "contact.message": "وصف المشروع",
+    "contact.message.placeholder": "أخبرنا عن أهداف مشروعك ومتطلباته...",
+    "contact.send": "إرسال الاستفسار",
+    "contact.connect": "تواصل معنا",
+    "contact.connect.desc": "تفضّل محادثة مباشرة؟ اختر منصتك المفضلة وتواصل معنا فوراً.",
+    "contact.whatsapp": "واتساب",
+    "contact.email-label": "راسلنا",
+    "contact.socials": "تابعنا",
+    "contact.next": "ماذا يحدث بعد ذلك؟",
+    "contact.step1": "مراجعة متطلباتك من قِبل قادتنا التقنيين.",
+    "contact.step2": "مكالمة استكشافية للتعمق في نطاق المشروع.",
+    "contact.step3": "عرض تفصيلي وتقدير الجدول الزمني.",
+
+    "footer.desc": "شريكك الموثوق في التنقل في المشهد الرقمي. نُمكّن الشركات من خلال حلول تقنية مبتكرة.",
+    "footer.quick": "روابط سريعة",
+    "footer.home": "الرئيسية",
+    "footer.services": "خدماتنا",
+    "footer.about": "من نحن",
+    "footer.quote": "احصل على عرض سعر",
+    "footer.contact": "تواصل معنا",
+    "footer.copyright": "© 2025 مسار تك. جميع الحقوق محفوظة.",
+    "footer.privacy": "سياسة الخصوصية",
+    "footer.terms": "شروط الخدمة",
+  },
+
+  en: {
+    pageTitle: "Masar Tech - Innovative IT Solutions",
+    "nav.home": "Home",
+    "nav.services": "Services",
+    "nav.stack": "Stack",
+    "nav.why-us": "Why Us",
+    "nav.contact": "Contact Us",
+
+    "hero.title": 'Leading the Path to<br/><span class="gradient-text">Digital Excellence</span>',
+    "hero.subtitle": "We combine technical mastery with strategic vision to build software solutions that scale your business.",
+    "hero.cta-primary": "Start Your Project",
+    "hero.cta-secondary": "Our Services",
+
+    "services.badge": "Our Expertise",
+    "services.title": 'Our <span class="gradient-text">Core Services</span>',
+    "services.subtitle": "We focus on a comprehensive lifecycle approach: Create, Fix, and Support.",
+    "services.web.title": "Website Development & Support",
+    "services.web.desc": "Create, fix, and maintain high-performance websites. We ensure your web presence remains fast, secure, and perfectly optimized for your users.",
+    "services.mobile.title": "Mobile App Development & Support",
+    "services.mobile.desc": "Build and optimize iOS and Android applications. From concept creation to troubleshooting and continuous performance support.",
+    "services.fullstack.title": "Full-Stack Solutions",
+    "services.fullstack.desc": "End-to-end front-end and back-end integration. We create scalable architectures, fix legacy system bottlenecks, and support your entire ecosystem.",
+    "services.tag.create": "Create",
+    "services.tag.fix": "Fix",
+    "services.tag.support": "Support",
+
+    "why.badge": "Our Difference",
+    "why.title": 'Why Partner with <span class="gradient-text">Masar Tech?</span>',
+    "why.strategic.title": "Strategic Expertise",
+    "why.strategic.desc": "We don't just write code; we align our technical decisions with your long-term business objectives.",
+    "why.agile.title": "Agile Delivery",
+    "why.agile.desc": "Continuous communication and iterative releases ensure your project stays on track and transparent.",
+    "why.quality.title": "Quality Assurance",
+    "why.quality.desc": "Rigorous testing cycles at every stage of development to ensure bug-free, performant software.",
+
+    "tech.badge": "Our Full-Stack Capability",
+    "tech.title": 'Our <span class="gradient-text">Technical Stack</span>',
+    "tech.subtitle": "We use industry-leading technologies to build robust, scalable, and high-performance applications.",
+    "tech.frontend": "Front-end",
+    "tech.backend": "Back-end",
+    "tech.database": "Database",
+    "tech.nosql": "NoSQL Document Store",
+    "tech.sql": "Relational Databases",
+    "tech.db.note": "Expertise in multi-cloud & hybrid database architectures.",
+
+    "contact.title": 'Contact & <span class="gradient-text">Project Inquiry</span>',
+    "contact.subtitle": "Ready to transform your vision into a digital masterpiece? Fill out the form below and let's start building.",
+    "contact.name": "Full Name",
+    "contact.name.placeholder": "John Doe",
+    "contact.email": "Email Address",
+    "contact.email.placeholder": "john@company.com",
+    "contact.project-type": "Project Type",
+    "contact.select": "Select a service",
+    "contact.website": "Website Development",
+    "contact.mobile": "Mobile App Development",
+    "contact.support": "Technical Support & Maintenance",
+    "contact.other": "Other Inquiry",
+    "contact.message": "Project Description",
+    "contact.message.placeholder": "Tell us about your project goals and requirements...",
+    "contact.send": "Send Inquiry",
+    "contact.connect": "Connect With Us",
+    "contact.connect.desc": "Prefer a direct conversation? Choose your preferred platform and reach out to us instantly.",
+    "contact.whatsapp": "WhatsApp",
+    "contact.email-label": "Email Us",
+    "contact.socials": "Follow Socials",
+    "contact.next": "What happens next?",
+    "contact.step1": "Review of your requirements by our technical leads.",
+    "contact.step2": "A discovery call to dive deeper into the project scope.",
+    "contact.step3": "Detailed proposal and timeline estimation.",
+
+    "footer.desc": "Your trusted partner in navigating the digital landscape. We empower businesses through innovative technology solutions.",
+    "footer.quick": "Quick Links",
+    "footer.home": "Home",
+    "footer.services": "Our Services",
+    "footer.about": "About Us",
+    "footer.quote": "Get a Quote",
+    "footer.contact": "Contact Us",
+    "footer.copyright": "© 2025 Masar Tech. All rights reserved.",
+    "footer.privacy": "Privacy Policy",
+    "footer.terms": "Terms of Service",
+  }
+};
+
+/* ─────────────────────────────────────────
+   APPLY TRANSLATIONS
+───────────────────────────────────────── */
+function applyTranslations(lang) {
+  const t = translations[lang];
+
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (t[key] !== undefined) el.textContent = t[key];
+  });
+
+  document.querySelectorAll('[data-i18n-html]').forEach(el => {
+    const key = el.getAttribute('data-i18n-html');
+    if (t[key] !== undefined) el.innerHTML = t[key];
+  });
+
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+    const key = el.getAttribute('data-i18n-placeholder');
+    if (t[key] !== undefined) el.placeholder = t[key];
+  });
+
+  document.querySelectorAll('[data-i18n-option]').forEach(el => {
+    const key = el.getAttribute('data-i18n-option');
+    if (t[key] !== undefined) el.textContent = t[key];
+  });
+
+  document.title = t.pageTitle;
+}
+
+/* ─────────────────────────────────────────
+   LANGUAGE TOGGLE
+───────────────────────────────────────── */
+let currentLang = 'ar';
+
+function toggleLang() {
+  const fadeable = document.querySelectorAll('.lang-fade');
+  fadeable.forEach(el => el.classList.add('fading'));
+
+  setTimeout(() => {
+    currentLang = currentLang === 'ar' ? 'en' : 'ar';
+    const html = document.documentElement;
+
+    html.lang = currentLang;
+    html.dir  = currentLang === 'ar' ? 'rtl' : 'ltr';
+
+    applyTranslations(currentLang);
+
+    const label = currentLang === 'ar' ? 'EN' : 'AR';
+    document.querySelectorAll('#lang-toggle, #lang-toggle-mobile').forEach(btn => {
+      btn.textContent = label;
+    });
+
+    fadeable.forEach(el => el.classList.remove('fading'));
+  }, 220);
+}
+
+/* ─────────────────────────────────────────
+   SCROLL REVEAL  (IntersectionObserver)
+───────────────────────────────────────── */
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      revealObserver.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .card-reveal')
+        .forEach(el => revealObserver.observe(el));
+</script>
+</body>
+</html>
